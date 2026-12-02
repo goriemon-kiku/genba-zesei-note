@@ -18,6 +18,19 @@
 
   <p id="message"></p>
 
+    <h2>指摘事項</h2>
+
+  <form id="issue-form">
+    <label>件名（必須） <input type="text" id="issue-title" required maxlength="50"></label><br>
+    <label>詳細・是正方法 <textarea id="issue-detail" rows="2"></textarea></label><br>
+    <label>場所 <input type="text" id="issue-place"></label><br>
+    <label>担当 <input type="text" id="issue-assignee"></label><br>
+    <label>期限 <input type="date" id="issue-due"></label><br>
+    <button type="submit">指摘を登録</button>
+  </form>
+
+  <ul id="issue-list"></ul>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth.js"></script>

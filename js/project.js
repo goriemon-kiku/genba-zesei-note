@@ -11,8 +11,10 @@ async function init() {
     return;
   }
 
-  loadProject();
+ loadProject();
+  loadIssues();  // ★追加：この現場の指摘を読み込む
   document.getElementById("delete-button").addEventListener("click", deleteProject);
+  document.getElementById("issue-form").addEventListener("submit", addIssue);  // ★追加
 }
 
 // 現場を1件だけ取ってきて表示する（Read）
@@ -49,6 +51,61 @@ async function deleteProject() {
   }
 
   location.href = "index.html";
+}
+
+// ★追加：この現場の指摘を一覧で表示する（Read）
+async function loadIssues() {
+  const list = document.getElementById("issue-list");
+
+  const { data, error } = await db
+    .from("issues")
+    .select("*")
+    .eq("project_id", projectId)  // この現場の指摘だけ
+    .order("created_at");
+
+  if (error) {
+    list.textContent = "指摘の読み込みに失敗しました：" + error.message;
+    return;
+  }
+  if (data.length === 0) {
+    list.textContent = "まだ指摘はありません。";
+    return;
+  }
+
+  list.innerHTML = "";
+  data.forEach((issue) => {
+    const li = document.createElement("li");
+    li.textContent =
+      "【" + issue.status + "】" + issue.title +
+      "（場所：" + (issue.place || "なし") +
+      "／担当：" + (issue.assignee || "なし") +
+      "／期限：" + (issue.due_date || "なし") + "）";
+    list.appendChild(li);
+  });
+}
+
+// ★追加：指摘を登録する（Create）
+async function addIssue(event) {
+  event.preventDefault();
+
+  const { error } = await db
+    .from("issues")
+    .insert({
+      project_id: projectId,  // どの現場の指摘か
+      title: document.getElementById("issue-title").value.trim(),
+      detail: document.getElementById("issue-detail").value.trim(),
+      place: document.getElementById("issue-place").value.trim(),
+      assignee: document.getElementById("issue-assignee").value.trim(),
+      due_date: document.getElementById("issue-due").value || null  // 空なら「なし」
+    });
+
+  if (error) {
+    message.textContent = "指摘を登録できませんでした：" + error.message;
+    return;
+  }
+
+  document.getElementById("issue-form").reset();  // 入力欄を空に戻す
+  loadIssues();                                    // 一覧を読み込み直す
 }
 
 init();
