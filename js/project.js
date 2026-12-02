@@ -73,16 +73,36 @@ async function loadIssues() {
   }
 
   list.innerHTML = "";
-  data.forEach((issue) => {
+    data.forEach((issue) => {
     const li = document.createElement("li");
-    li.textContent =
+
+    // 指摘の中身（文字）
+    const text = document.createElement("span");
+    text.textContent =
       "【" + issue.status + "】" + issue.title +
       "（場所：" + (issue.place || "なし") +
       "／担当：" + (issue.assignee || "なし") +
       "／期限：" + (issue.due_date || "なし") + "）";
+    li.appendChild(text);
+
+    // ステータスのボタンを3つ作る
+    ["未対応", "対応中", "完了"].forEach((status) => {
+      const button = document.createElement("button");
+      button.textContent = status;
+      button.disabled = issue.status === status;  // 今の状態のボタンは押せなくする
+      button.addEventListener("click", () => changeStatus(issue.id, status));
+      li.appendChild(button);
+    });
+
+    // 削除ボタン
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "削除";
+    deleteButton.addEventListener("click", () => deleteIssue(issue.id));
+    li.appendChild(deleteButton);
+
     list.appendChild(li);
   });
-}
+  }
 
 // ★追加：指摘を登録する（Create）
 async function addIssue(event) {
@@ -106,6 +126,36 @@ async function addIssue(event) {
 
   document.getElementById("issue-form").reset();  // 入力欄を空に戻す
   loadIssues();                                    // 一覧を読み込み直す
+}
+
+// ステータスを変える（Update）
+async function changeStatus(issueId, status) {
+  const { error } = await db
+    .from("issues")
+    .update({ status: status, updated_at: new Date().toISOString() })  // 状態と更新日時を書き換える
+    .eq("id", issueId);                                                // この指摘だけ
+
+  if (error) {
+    message.textContent = "状態を変更できませんでした：" + error.message;
+    return;
+  }
+  loadIssues();  // 一覧を読み直す
+}
+
+// 指摘を削除する（Delete）
+async function deleteIssue(issueId) {
+  if (!confirm("この指摘を削除します。よろしいですか？")) return;
+
+  const { error } = await db
+    .from("issues")
+    .delete()
+    .eq("id", issueId);
+
+  if (error) {
+    message.textContent = "削除できませんでした：" + error.message;
+    return;
+  }
+  loadIssues();
 }
 
 init();
