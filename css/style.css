@@ -120,3 +120,5 @@ li a { font-weight: 700; font-size: 16px; }
   h1 { font-size: 28px; }
   .app-header { padding: 18px 32px; }
 }
+
+.issue .detail { color: #6B7280; font-size: 14px; }   /* 詳細は少し小さく、薄い色で */ */
