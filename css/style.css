@@ -121,4 +121,6 @@ li a { font-weight: 700; font-size: 16px; }
   .app-header { padding: 18px 32px; }
 }
 
-.issue .detail { color: #6B7280; font-size: 14px; }   /* 詳細は少し小さく、薄い色で */ */
+.issue .detail { color: #6B7280; font-size: 14px; }   /* 詳細は少し小さく、薄い色で */ 
+.issue.overdue { background: #FCE8E8; }                               /* 期限切れ：薄い赤の背景 */
+.issue.overdue span:first-child { color: #D64545; font-weight: 700; } /* 1行目の文字を赤く太く */
