@@ -1,4 +1,5 @@
 // URL の「?id=○○」から、どの現場かを取り出す
+const STATUS_CLASS = { "未対応": "todo", "対応中": "doing", "完了": "done" };
 const projectId = new URLSearchParams(location.search).get("id");
 const message = document.getElementById("message");
 
@@ -75,6 +76,7 @@ async function loadIssues() {
   list.innerHTML = "";
     data.forEach((issue) => {
     const li = document.createElement("li");
+        li.className = "issue " + STATUS_CLASS[issue.status];
 
     // 指摘の中身（文字）
     const text = document.createElement("span");
@@ -97,6 +99,7 @@ async function loadIssues() {
     // 削除ボタン
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "削除";
+        deleteButton.className = "danger";
     deleteButton.addEventListener("click", () => deleteIssue(issue.id));
     li.appendChild(deleteButton);
 
