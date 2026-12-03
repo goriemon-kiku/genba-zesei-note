@@ -1,0 +1,7 @@
+// 書き方	意味
+// data-status="未対応"	ボタンに自分で付けるメモ
+// button.dataset.status	そのメモを JS で読む（data- の後ろの名前で読める）
+// document.querySelectorAll("#status-filter button")	status-filter の中のボタンを全部まとめてつかむ。getElementById は1つだけ、こちらは複数
+// classList.remove("active") ／ classList.add("active")	札を外す／付ける。ほかの札はそのまま
+// let query = ... → query = query.eq(...)	Supabase へのお願いを、条件に合わせてあとから足していく書き方
+// display: flex; gap: 8px;	中身を横に並べて、間を 8px あける

@@ -6,6 +6,8 @@ const message = document.getElementById("message");
 
 // ★今どの指摘を編集中か（null なら新規登録）
 let editingIssueId = null;
+// 今の絞り込み（最初は「すべて」）
+let currentFilter = "すべて";
 
 async function init() {
     const user = await requireLogin();
@@ -63,18 +65,26 @@ async function deleteProject() {
 async function loadIssues() {
     const list = document.getElementById("issue-list");
 
-    const { data, error } = await db
+    let query = db
         .from("issues")
         .select("*")
         .eq("project_id", projectId)
         .order("created_at");
+
+    if (currentFilter !== "すべて") {
+        query = query.eq("status", currentFilter);  // 選んだ状態だけに絞る
+    }
+
+    const { data, error } = await query;
 
     if (error) {
         list.textContent = "指摘の読み込みに失敗しました：" + error.message;
         return;
     }
     if (data.length === 0) {
-        list.textContent = "まだ指摘はありません。";
+        list.textContent = currentFilter === "すべて"
+            ? "まだ指摘はありません。"
+            : "「" + currentFilter + "」の指摘はありません。";
         return;
     }
 
@@ -130,6 +140,20 @@ async function loadIssues() {
     });
 }
 
+
+// 絞り込みのボタンを押せるようにする
+function setupFilter() {
+    const buttons = document.querySelectorAll("#status-filter button");  // 4つのボタンをまとめてつかむ
+
+    buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+            currentFilter = button.dataset.status;               // 押されたボタンの data-status を読む
+            buttons.forEach((b) => b.classList.remove("active")); // 全部のボタンから「選択中」の札を外す
+            button.classList.add("active");                       // 押されたボタンだけに付ける
+            loadIssues();                                         // 一覧を読み直す
+        });
+    });
+}
 // ★編集を始める：フォームにその指摘の内容を入れる
 function startEdit(issue) {
     editingIssueId = issue.id;
@@ -211,6 +235,7 @@ async function deleteIssue(issueId) {
         return;
     }
     loadIssues();
+    setupFilter();
 }
 
 init();
