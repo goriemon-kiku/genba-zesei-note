@@ -20,6 +20,7 @@ async function init() {
 
     loadProject();
     loadIssues();
+    setupFilter();   
     document.getElementById("delete-button").addEventListener("click", deleteProject);
     document.getElementById("issue-form").addEventListener("submit", saveIssue);       // ★名前を変更
     document.getElementById("cancel-edit").addEventListener("click", resetIssueForm);  // ★追加
@@ -235,7 +236,6 @@ async function deleteIssue(issueId) {
         return;
     }
     loadIssues();
-    setupFilter();
 }
 
 init();
